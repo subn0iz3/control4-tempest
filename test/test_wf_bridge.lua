@@ -992,9 +992,16 @@ do
   local env = connected()
   T.eq("one at start", #refreshes(), 1)
   local midnight = nextMidnight(math.floor(env.clock.now() / 1000))
-  env.clock.run(midnight * 1000 - env.clock.now() - 1000)
+  local untilMidnight = midnight * 1000 - env.clock.now() - 1000
+  env.clock.run(untilMidnight)
   T.eq("none more before local midnight", #refreshes(), 1)
-  T.truthy("the 15 min polls ran meanwhile", #fetchesOf("/observations/device/") > 10)
+  -- How long that is depends on the runner's TZ (START_MS is 22:23 UTC), so count against it.
+  local expected = math.floor(untilMidnight / (15 * 60000)) - 1
+  T.truthy(
+    "the 15 min polls ran meanwhile",
+    #fetchesOf("/observations/device/") >= expected,
+    #fetchesOf("/observations/device/") .. " < " .. expected
+  )
   env.clock.run(15 * 60000)
   local r = refreshes()
   T.eq("one just after midnight", #r, 2)
