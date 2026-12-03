@@ -199,14 +199,15 @@ end
 
 T.section("old state shape restores")
 do
-  local s = { newest = t0 + 7200, rain = {}, strikes = {}, day = {} }
+  -- From noon UTC, so the 2 h of rain stays in one day whatever the runner's TZ.
+  local s = { newest = d1 + 7200, rain = {}, strikes = {}, day = {} }
   for i = 0, 120 do
-    local k = tostring(math.floor((t0 + i * 60) / 60))
+    local k = tostring(math.floor((d1 + i * 60) / 60))
     s.rain[k] = 0.1
     s.strikes[k] = 1
     s.day[k] = 0.1
   end
-  local ok, y = pcall(Totals.new, s)
+  local ok, y = pcall(Totals.new, s, { dateOf = utcDate })
   T.truthy("loads", ok)
   T.check("yesterday 0", near(y:rainYesterday(), 0), y:rainYesterday())
   T.check("24h has all", near(y:rainWindow(86400), 12.1), y:rainWindow(86400))
