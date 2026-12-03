@@ -1,0 +1,11 @@
+#!/usr/bin/env -S python3 -I
+"""Mock WeatherFlow Tempest hub: broadcasts fake UDP v171 packets. See --help."""
+
+import sys
+from pathlib import Path
+
+# -I drops the script's directory from sys.path, so add it back explicitly.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mock_tempest  # noqa: E402
+
+sys.exit(mock_tempest.main())

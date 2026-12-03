@@ -1,0 +1,40 @@
+{
+  "attribution": "Data: WeatherFlow Tempest",
+  "days": {},
+  "details": {
+    "brightness": "49,959 lux",
+    "dewPoint": "43°",
+    "gusts": "6.9 mph",
+    "lastStrike": "2:39 PM · 6.2 mi",
+    "rainHour": "0 in",
+    "rainRate": "0 in/h",
+    "rainSource": "NearCast",
+    "rainToday": "0.1 in",
+    "rainYesterday": "0 in",
+    "solar": "417 W/m²",
+    "strikes3h": "2",
+    "strikesHour": "0",
+    "sunrise": "5:13 AM",
+    "sunset": "3:13 PM",
+    "uv": "1.7"
+  },
+  "forecastOk": true,
+  "hours": {},
+  "now": {
+    "condition": "Partly Cloudy",
+    "feels": "52.5°",
+    "high": "59°",
+    "humidity": "66%",
+    "icon": "partly-cloudy-night",
+    "low": "32°",
+    "pressure": "30.23 inHg",
+    "temp": "54°",
+    "wind": {
+      "cardinal": "SSW",
+      "speed": "4.9 mph",
+      "to": 20
+    }
+  },
+  "stationStale": false,
+  "v": 1
+}

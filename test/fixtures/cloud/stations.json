@@ -1,0 +1,1 @@
+{"stations":[{"devices":[{"device_id":200001,"device_type":"HB","serial_number":"HB-00013030"},{"device_id":200002,"device_type":"ST","serial_number":"ST-00000512"},{"device_id":200003,"device_type":"ST"}],"name":"Example Station","station_id":100001,"timezone":"America/Chicago"}],"status":{"status_code":0,"status_message":"SUCCESS"}}

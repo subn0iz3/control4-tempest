@@ -1,0 +1,199 @@
+<devicedata>
+  <name>WeatherFlow Display</name>
+  <version/>
+  <manufacturer>WeatherFlow</manufacturer>
+  <model>Display</model>
+  <creator>control4-tempest</creator>
+  <control>lua_gen</control>
+  <driver>DriverWorks</driver>
+  <copyright>Copyright 2026 subn0iz3</copyright>
+  <created>12/03/2026 12:00:00 PM</created>
+  <modified/>
+  <minimum_os_version>3.3.0</minimum_os_version>
+  <small image_source="c4z">icons/device_sm.png</small>
+  <large image_source="c4z">icons/device_lg.png</large>
+  <composer_categories>
+    <category>Other</category>
+  </composer_categories>
+  <config>
+    <script file="driver.lua" jit="1"/>
+    <documentation file="www/documentation/index.html"/>
+    <properties>
+      <property>
+        <name>Driver Settings</name>
+        <type>LABEL</type>
+        <default>Driver Settings</default>
+      </property>
+      <property>
+        <name>Driver Status</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Driver Version</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Log Level</name>
+        <type>DYNAMIC_LIST</type>
+        <default>3 - Info</default>
+      </property>
+      <property>
+        <name>Log Mode</name>
+        <type>LIST</type>
+        <default>Off</default>
+        <items>
+          <item>Off</item>
+          <item>Print</item>
+          <item>Log</item>
+          <item>Print and Log</item>
+        </items>
+      </property>
+    </properties>
+  </config>
+  <capabilities>
+    <web_view_url proxybindingid="5001">controller://driver/weatherflow_display/index.html</web_view_url>
+    <mobile_web_view_enabled>true</mobile_web_view_enabled>
+    <navigator_display_option proxybindingid="5001">
+      <display_icons>
+        <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/cloudy_70.png</Icon>
+        <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/cloudy_90.png</Icon>
+        <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/cloudy_300.png</Icon>
+        <state id="clear-day">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/clear-day_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/clear-day_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/clear-day_300.png</Icon>
+        </state>
+        <state id="clear-night">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/clear-night_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/clear-night_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/clear-night_300.png</Icon>
+        </state>
+        <state id="cloudy">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/cloudy_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/cloudy_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/cloudy_300.png</Icon>
+        </state>
+        <state id="foggy">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/foggy_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/foggy_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/foggy_300.png</Icon>
+        </state>
+        <state id="partly-cloudy-day">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/partly-cloudy-day_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/partly-cloudy-day_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/partly-cloudy-day_300.png</Icon>
+        </state>
+        <state id="partly-cloudy-night">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/partly-cloudy-night_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/partly-cloudy-night_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/partly-cloudy-night_300.png</Icon>
+        </state>
+        <state id="possibly-rainy-day">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/possibly-rainy-day_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/possibly-rainy-day_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/possibly-rainy-day_300.png</Icon>
+        </state>
+        <state id="possibly-rainy-night">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/possibly-rainy-night_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/possibly-rainy-night_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/possibly-rainy-night_300.png</Icon>
+        </state>
+        <state id="possibly-sleet-day">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/possibly-sleet-day_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/possibly-sleet-day_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/possibly-sleet-day_300.png</Icon>
+        </state>
+        <state id="possibly-sleet-night">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/possibly-sleet-night_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/possibly-sleet-night_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/possibly-sleet-night_300.png</Icon>
+        </state>
+        <state id="possibly-snow-day">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/possibly-snow-day_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/possibly-snow-day_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/possibly-snow-day_300.png</Icon>
+        </state>
+        <state id="possibly-snow-night">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/possibly-snow-night_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/possibly-snow-night_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/possibly-snow-night_300.png</Icon>
+        </state>
+        <state id="possibly-thunderstorm-day">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/possibly-thunderstorm-day_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/possibly-thunderstorm-day_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/possibly-thunderstorm-day_300.png</Icon>
+        </state>
+        <state id="possibly-thunderstorm-night">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/possibly-thunderstorm-night_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/possibly-thunderstorm-night_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/possibly-thunderstorm-night_300.png</Icon>
+        </state>
+        <state id="rainy">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/rainy_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/rainy_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/rainy_300.png</Icon>
+        </state>
+        <state id="sleet">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/sleet_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/sleet_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/sleet_300.png</Icon>
+        </state>
+        <state id="snow">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/snow_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/snow_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/snow_300.png</Icon>
+        </state>
+        <state id="thunderstorm">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/thunderstorm_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/thunderstorm_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/thunderstorm_300.png</Icon>
+        </state>
+        <state id="windy">
+          <Icon height="70" width="70">controller://driver/weatherflow_display/icons/weather/windy_70.png</Icon>
+          <Icon height="90" width="90">controller://driver/weatherflow_display/icons/weather/windy_90.png</Icon>
+          <Icon height="300" width="300">controller://driver/weatherflow_display/icons/weather/windy_300.png</Icon>
+        </state>
+      </display_icons>
+    </navigator_display_option>
+  </capabilities>
+  <proxies qty="1">
+    <proxy proxybindingid="5001" primary="True" name="WeatherFlow Display" image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">uibutton</proxy>
+  </proxies>
+  <connections>
+    <connection>
+      <id>1</id>
+      <facing>6</facing>
+      <connectionname>WeatherFlow Station</connectionname>
+      <type>1</type>
+      <consumer>True</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_DISPLAY</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>5001</id>
+      <facing>6</facing>
+      <connectionname>UIBUTTON</connectionname>
+      <type>2</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <hidden>True</hidden>
+      <classes>
+        <class>
+          <classname>UIBUTTON</classname>
+        </class>
+      </classes>
+    </connection>
+  </connections>
+</devicedata>

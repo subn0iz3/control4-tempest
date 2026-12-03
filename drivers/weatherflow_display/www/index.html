@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Weather</title>
+    <link rel="stylesheet" href="controller://driver/weatherflow_display/style.css" />
+  </head>
+  <body class="waiting">
+    <div id="banner" class="banner" hidden></div>
+
+    <div id="wait" class="wait">
+      <img class="wait-icon" alt="" src="controller://driver/weatherflow_display/icons/weather/cloudy.svg" />
+      <div id="wait-text">Waiting for the station</div>
+    </div>
+
+    <main class="cols">
+      <div class="col col-a">
+        <section id="now" class="pn now" role="button" tabindex="0" aria-expanded="false">
+          <div class="now-head">
+            <img id="now-icon" class="now-icon" alt="" hidden />
+            <div id="now-temp" class="now-temp val">&mdash;</div>
+            <div class="now-text">
+              <div id="now-cond" class="now-cond"></div>
+              <div id="now-feels" class="mut val"></div>
+            </div>
+          </div>
+          <div class="now-row val">
+            <div id="now-wind" class="now-wind"></div>
+            <div id="now-hum"></div>
+            <div id="now-pres"></div>
+          </div>
+          <div id="details" class="details"></div>
+          <div id="now-hint" class="hint"></div>
+        </section>
+
+        <section class="pn hours-pn fc">
+          <div class="lbl">Next hours &rsaquo;</div>
+          <div id="hours" class="hours"></div>
+        </section>
+      </div>
+
+      <div class="col col-b">
+        <section class="pn days-pn fc">
+          <div class="lbl">10-day</div>
+          <div id="days" class="days"></div>
+          <div id="sunline" class="sunline mut"></div>
+        </section>
+
+        <section class="pn nofc-pn">
+          <img class="nofc-icon" alt="" src="controller://driver/weatherflow_display/icons/weather/cloudy.svg" />
+          <div id="nofc-text">Forecast unavailable</div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="attr" class="attr">Data: WeatherFlow Tempest</footer>
+
+    <script src="controller://driver/weatherflow_display/app.js"></script>
+  </body>
+</html>

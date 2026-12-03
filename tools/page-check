@@ -1,0 +1,213 @@
+#!/usr/bin/env bash
+# Renders the Display's weather page (drivers/weatherflow_display/www) with each test fixture in headless Chromium,
+# checks the DOM, saves screenshots, and runs the page-link unit check under node.
+#
+# Usage: tools/page-check [screenshot-dir]
+#   screenshot-dir defaults to $TMPDIR/page-check (or /tmp/page-check).
+#   CHROME=/path/to/chrome-headless-shell overrides the Playwright headless shell it looks for.
+#
+# Needs luajit (fixtures), python3 (splicing), node (unit check) and a headless Chromium.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:-${TMPDIR:-/tmp}/page-check}"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/page-check-work.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$OUT"
+
+CHROME="${CHROME:-}"
+if [ -z "$CHROME" ]; then
+  for c in "$HOME"/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell; do
+    [ -x "$c" ] && CHROME="$c"
+  done
+fi
+if [ -z "$CHROME" ] || [ ! -x "$CHROME" ]; then
+  echo "page-check: no headless Chromium found; set CHROME=" >&2
+  exit 2
+fi
+
+fail=0
+pass() { echo "  ok   $1"; }
+bad() {
+  echo "  FAIL $1" >&2
+  fail=1
+}
+
+echo "==> fixtures (DisplayView.build)"
+(cd "$ROOT" && TZ=UTC ./test/run_test.sh page/make_fixtures.lua >/dev/null)
+
+# The page as it ships, with its controller:// URLs pointed at a local copy.
+cp -r "$ROOT/drivers/weatherflow_display/www" "$WORK/www"
+for f in index.html app.js style.css; do
+  sed -i "s#controller://driver/weatherflow_display/#file://$WORK/www/#g" "$WORK/www/$f"
+done
+
+page_for() { # fixture name -> spliced page path
+  local name="$1" page="$WORK/www/check-$1.html"
+  python3 -c '
+import sys
+index = open(sys.argv[1], encoding="utf-8").read()
+harness = open(sys.argv[2], encoding="utf-8").read()
+fixture = open(sys.argv[3], encoding="utf-8").read().strip()
+harness = harness.replace("/*FIXTURE*/ null", fixture, 1)
+assert "<head>" in index
+open(sys.argv[4], "w", encoding="utf-8").write(index.replace("<head>", "<head>\n" + harness, 1))
+' "$WORK/www/index.html" "$ROOT/test/page/harness.html" "$ROOT/test/page/fixtures/$name.json" "$page"
+  echo "$page"
+}
+
+chrome() {
+  "$CHROME" --no-sandbox --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 "$@" 2>/dev/null
+}
+
+dom() { # page size
+  chrome --window-size="$2" --dump-dom "file://$1"
+}
+
+shot() { # page size name [#hash]
+  chrome --window-size="$2" --screenshot="$OUT/$3.png" "file://$1${4:-}" >/dev/null
+}
+
+# Summarises a --dump-dom from stdin as key=value lines, from rendered elements only: script and style text and
+# comments (the harness and its inlined fixture) are left out.
+#   view       <html data-view>, set by render(): "page" or "waiting" (absent if render never ran)
+#   body       <body class>
+#   hours      number of .hour elements
+#   expanded   the Now tile's aria-expanded
+#   <id>       text of #banner, #nofc-text, #wait-text, #now-temp, #attr
+#   <id>.shown 1 unless the element (or an ancestor) has the hidden attribute
+#   text       all visible text, one line
+summary() {
+  python3 -c '
+import sys
+from html.parser import HTMLParser
+IDS = ("banner", "nofc-text", "wait-text", "now-temp", "attr")
+VOID = {"img", "br", "meta", "link", "input", "hr"}
+class P(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.skip, self.out, self.text, self.hours = [], 0, {}, [], 0
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.out["view"] = a.get("data-view", "")
+        if tag == "body":
+            self.out["body"] = a.get("class", "")
+        if "hour" in (a.get("class") or "").split():
+            self.hours += 1
+        if a.get("id") == "now":
+            self.out["expanded"] = a.get("aria-expanded", "")
+        if tag in VOID:
+            return
+        hidden = "hidden" in a or bool(self.stack and self.stack[-1][1])
+        self.stack.append((a.get("id"), hidden, []))
+        if tag in ("script", "style"):
+            self.skip += 1
+    def handle_endtag(self, tag):
+        if tag in VOID or not self.stack:
+            return
+        if tag in ("script", "style"):
+            self.skip -= 1
+        id_, hidden, buf = self.stack.pop()
+        if id_ in IDS:
+            self.out[id_] = " ".join("".join(buf).split())
+            self.out[id_ + ".shown"] = "0" if hidden else "1"
+        if self.stack:
+            self.stack[-1][2].extend(buf)
+    def handle_data(self, data):
+        if self.skip or not self.stack:
+            return
+        self.stack[-1][2].append(data)
+        if not self.stack[-1][1]:
+            self.text.append(data)
+p = P()
+p.feed(sys.stdin.read())
+p.out["hours"] = str(p.hours)
+p.out["text"] = " ".join(" ".join(p.text).split())
+for k, v in p.out.items():
+    print(k + "=" + v)
+'
+}
+
+# expect <summary> <key> <want> <what>: the key equals want exactly.
+expect() {
+  local got
+  got="$(sed -n "s/^$2=//p" <<<"$1" | head -1)"
+  [ "$got" = "$3" ] && pass "$tag: $4" || bad "$tag: $4 ($2='$got', want '$3')"
+}
+
+# has <summary> <key> <text> <what>: the key's value contains text.
+has() {
+  sed -n "s/^$2=//p" <<<"$1" | grep -qF -- "$3" && pass "$tag: $4" || bad "$tag: $4 ($2 lacks '$3')"
+}
+
+echo "==> page"
+if grep -l "controller://" "$WORK/www/index.html" "$WORK/www/app.js" "$WORK/www/style.css"; then
+  bad "controller:// URLs left in the harness's copies (above)"
+else
+  pass "every controller:// URL rewritten to the local copy"
+fi
+for name in full no-forecast offline empty empty-lists; do
+  page="$(page_for "$name")"
+  for size in 1280,800 412,915; do
+    s="$(dom "$page" "$size" | summary)"
+    tag="$name@$size"
+    has "$s" attr "Data: WeatherFlow Tempest" "attribution"
+    if sed -n 's/^text=//p' <<<"$s" | grep -qE "undefined|NaN"; then
+      bad "$tag: 'undefined' or 'NaN' in the rendered text"
+    else
+      pass "$tag: no undefined/NaN in the rendered text"
+    fi
+    case "$name" in
+      full)
+        expect "$s" view page "rendered"
+        expect "$s" body "" "not stale, forecast shown"
+        expect "$s" hours 48 "48 hours"
+        expect "$s" banner.shown 0 "no banner"
+        expect "$s" now-temp "54°" "temperature"
+        expect "$s" expanded false "Now closed until tapped"
+        ;;
+      no-forecast)
+        expect "$s" view page "rendered"
+        expect "$s" body nofc "forecast replaced"
+        expect "$s" hours 0 "0 hours"
+        expect "$s" nofc-text "Forecast unavailable: No token" "banner with the reason in place of the forecast"
+        ;;
+      offline)
+        expect "$s" view page "rendered"
+        expect "$s" body stale "greyed"
+        expect "$s" banner.shown 1 "banner visible"
+        has "$s" banner "Station offline since" "offline banner"
+        expect "$s" hours 48 "forecast still shown"
+        ;;
+      empty-lists)
+        expect "$s" view page "rendered despite {} lists"
+        expect "$s" hours 0 "0 hours from {}"
+        ;;
+      empty)
+        expect "$s" view waiting "rendered as the placeholder"
+        expect "$s" body waiting "placeholder shown"
+        expect "$s" wait-text "Waiting for the station" "Waiting for the station"
+        expect "$s" banner.shown 0 "no banner"
+        ;;
+    esac
+  done
+  shot "$page" 1280,800 "$name-t4"
+  shot "$page" 412,915 "$name-phone"
+done
+page="$(page_for full)"
+shot "$page" 1280,800 "full-t4-open" "#open"
+shot "$page" 412,915 "full-phone-open" "#open"
+tag="full#open@412,915"
+s="$(dom "$page#open" 412,915 | summary)"
+expect "$s" expanded true "Now opens on a tap"
+
+echo "==> page link (node)"
+node "$ROOT/test/page/bridge_test.mjs" || fail=1
+
+echo "Screenshots: $OUT"
+if [ "$fail" != 0 ]; then
+  echo "page-check: FAILED" >&2
+  exit 1
+fi
+echo "page-check: all passed"

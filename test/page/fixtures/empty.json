@@ -1,0 +1,19 @@
+{
+  "attribution": "Data: WeatherFlow Tempest",
+  "banner": "Waiting for the station",
+  "days": [],
+  "details": [],
+  "forecastOk": false,
+  "hours": [],
+  "now": {
+    "feels": "—",
+    "high": "—",
+    "humidity": "—",
+    "low": "—",
+    "pressure": "—",
+    "temp": "—",
+    "wind": []
+  },
+  "stationStale": false,
+  "v": 1
+}

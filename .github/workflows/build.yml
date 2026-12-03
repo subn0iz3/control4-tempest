@@ -1,0 +1,110 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  # Run on a tag again from the Actions tab once its artifacts have expired.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Main and tags group by run_id: a shared group would cancel their pending runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # The updater compares a .c4z's version with its release tag, so a tag build
+      # stamps the tag's date (make's DRIVER_VERSION), not the runner's UTC date.
+      - name: Driver version from tag
+        if: github.ref_type == 'tag'
+        run: python3 tools/package.py tag-version "$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+
+      - name: Setup Lua
+        uses: leafo/gh-actions-lua@v12
+        with:
+          luaVersion: 'luajit-2.1'
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Setup Node
+        if: hashFiles('.node-version') != ''
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+
+      # Pinned: a new StyLua release can reformat committed Lua with no change in the repo.
+      - name: Setup stylua
+        run: |
+          curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/stylua.zip" \
+            "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-linux-$(uname -m).zip"
+          unzip -q "$RUNNER_TEMP/stylua.zip" -d "$RUNNER_TEMP/stylua"
+          echo "$RUNNER_TEMP/stylua" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/stylua/stylua" --version
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxml2-dev \
+            libxslt-dev \
+            libssl-dev \
+            swig \
+            libpango-1.0-0 \
+            libpangocairo-1.0-0 \
+            libcairo2 \
+            libgdk-pixbuf-2.0-0 \
+            fonts-dejavu-core \
+            fonts-liberation \
+            fonts-noto-core \
+            fonts-symbola
+
+      - name: Initialize project
+        run: make init
+
+      - name: Check formatting
+        run: make check
+
+      - name: Test
+        run: make test
+
+      # Each build secret by name, so make build sees no other secret (CONTRIBUTING.md, Build Secrets).
+      - name: Build
+        run: make build
+        env:
+          REQUIRE_SECRETS: ${{ github.ref_type == 'tag' && '1' || '' }}
+          SUPPORT_CODE_SECRET: ${{ secrets.SUPPORT_CODE_SECRET }}
+          SUPPORT_PHONE: ${{ secrets.SUPPORT_PHONE }}
+          SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
+
+      - name: Verify the build
+        run: make verify
+
+
+      # A public repo's Actions storage is free, so a PR build keeps 3 days and the rest 14, the most the organization allows.
+      # A repo with no driver yet builds nothing to upload, and one that narrows DISTRIBUTIONS in Makefile.local
+      # doesn't build this distribution at all. make verify has already failed any distribution the Makefile builds
+      # that made nothing, so skipping an absent one hides no broken build.
+      - name: Upload oss artifacts
+        if: always() && hashFiles('drivers/*/driver.xml') != '' && hashFiles('dist/oss/**') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: oss
+          path: dist/oss/*
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'pull_request' && 3 || 14 }}
+

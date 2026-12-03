@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Render the weather icon SVGs to transparent PNGs at 70, 90 and 300 px.
+#
+# ImageMagick's built-in SVG renderer paints gradient fills black, and the icons
+# use gradients, so this renders through a headless Chromium instead. Point
+# CHROMIUM at a chrome / chrome-headless-shell binary, or let it find
+# Playwright's. Run `make images` afterwards to compress the PNGs.
+set -euo pipefail
+
+dir="$(cd "$(dirname "$0")/.." && pwd)/drivers/weatherflow_display/www/icons/weather"
+chromium="${CHROMIUM:-}"
+if [ -z "$chromium" ]; then
+	chromium="$(ls -d "$HOME"/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell 2>/dev/null | tail -n 1 || true)"
+fi
+[ -x "$chromium" ] || {
+	echo "render-icons: no Chromium found; set CHROMIUM=/path/to/chrome-headless-shell" >&2
+	exit 1
+}
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+for svg in "$dir"/*.svg; do
+	base="${svg%.svg}"
+	for n in 70 90 300; do
+		printf '<!doctype html><style>html,body{margin:0;background:transparent}img{display:block;width:%spx;height:%spx}</style><img src="file://%s">' \
+			"$n" "$n" "$svg" >"$tmp/page.html"
+		"$chromium" --headless --no-sandbox --disable-gpu --hide-scrollbars \
+			--default-background-color=00000000 --window-size="$n,$n" \
+			--allow-file-access-from-files \
+			--screenshot="${base}_${n}.png" "file://$tmp/page.html" >/dev/null 2>&1
+	done
+done

@@ -1,0 +1,435 @@
+<devicedata>
+  <name>WeatherFlow Bridge</name>
+  <version/>
+  <manufacturer>WeatherFlow</manufacturer>
+  <model>Tempest Bridge</model>
+  <creator>control4-tempest</creator>
+  <control>lua_gen</control>
+  <driver>DriverWorks</driver>
+  <copyright>Copyright 2026 subn0iz3</copyright>
+  <created>12/02/2026 12:00:00 PM</created>
+  <modified/>
+  <minimum_os_version>3.3.0</minimum_os_version>
+  <composer_categories>
+    <category>Other</category>
+  </composer_categories>
+  <conditionals/>
+  <events/>
+  <config>
+    <script file="driver.lua" jit="1"/>
+    <documentation file="www/documentation/index.html"/>
+    <properties>
+      <property>
+        <name>Driver Settings</name>
+        <type>LABEL</type>
+        <default>Driver Settings</default>
+      </property>
+      <property>
+        <name>Driver Status</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Driver Version</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Log Level</name>
+        <type>DYNAMIC_LIST</type>
+        <default>3 - Info</default>
+      </property>
+      <property>
+        <name>Log Mode</name>
+        <type>LIST</type>
+        <default>Off</default>
+        <items>
+          <item>Off</item>
+          <item>Print</item>
+          <item>Log</item>
+          <item>Print and Log</item>
+        </items>
+      </property>
+      <property>
+        <name>Automatic Updates</name>
+        <type>LIST</type>
+        <items>
+          <item>Off</item>
+          <item>On</item>
+        </items>
+        <default>On</default>
+      </property>
+      <!-- #ifndef DRIVERCENTRAL -->
+      <property>
+        <name>Update Channel</name>
+        <type>LIST</type>
+        <default>Production</default>
+        <items>
+          <item>Production</item>
+          <item>Prerelease</item>
+        </items>
+      </property>
+      <!-- #endif -->
+      <property>
+        <name>WeatherFlow Account</name>
+        <type>LABEL</type>
+        <default>WeatherFlow Account</default>
+      </property>
+      <property>
+        <name>Token</name>
+        <type>STRING</type>
+        <default/>
+        <description>Your WeatherFlow personal access token (tempestwx.com, Settings, Data Authorizations). It is stored encrypted and shown masked.</description>
+        <password>true</password>
+      </property>
+      <property>
+        <name>Account Status</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Last Cloud Update</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Status</name>
+        <type>LABEL</type>
+        <default>Status</default>
+      </property>
+      <property>
+        <name>Listening Port</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub Online</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub Count</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Station Count</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub Details</name>
+        <type>LABEL</type>
+        <default>Hub Details</default>
+      </property>
+      <property>
+        <name>Hub Serial</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub Status</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub IP</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub Firmware</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub RSSI</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub Uptime</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+      <property>
+        <name>Hub Last Reset</name>
+        <type>STRING</type>
+        <default/>
+        <readonly>true</readonly>
+      </property>
+    </properties>
+    <actions>
+      <!-- #ifndef DRIVERCENTRAL -->
+      <action>
+        <name>Update Drivers</name>
+        <command>Update_Drivers</command>
+      </action>
+      <!-- #endif -->
+      <action>
+        <name>Add Station Drivers</name>
+        <command>ADD_STATION_DRIVERS</command>
+      </action>
+    </actions>
+  </config>
+  <capabilities/>
+  <proxies qty="1">
+    <proxy proxybindingid="5001" name="WeatherFlow Bridge" small_image="icons/device_sm.png" large_image="icons/device_lg.png" image_source="c4z">weatherflow_bridge</proxy>
+  </proxies>
+  <connections>
+    <connection>
+      <id>1001</id>
+      <facing>6</facing>
+      <connectionname>Station 1</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1002</id>
+      <facing>6</facing>
+      <connectionname>Station 2</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1003</id>
+      <facing>6</facing>
+      <connectionname>Station 3</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1004</id>
+      <facing>6</facing>
+      <connectionname>Station 4</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1005</id>
+      <facing>6</facing>
+      <connectionname>Station 5</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1006</id>
+      <facing>6</facing>
+      <connectionname>Station 6</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1007</id>
+      <facing>6</facing>
+      <connectionname>Station 7</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1008</id>
+      <facing>6</facing>
+      <connectionname>Station 8</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1009</id>
+      <facing>6</facing>
+      <connectionname>Station 9</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1010</id>
+      <facing>6</facing>
+      <connectionname>Station 10</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1011</id>
+      <facing>6</facing>
+      <connectionname>Station 11</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1012</id>
+      <facing>6</facing>
+      <connectionname>Station 12</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1013</id>
+      <facing>6</facing>
+      <connectionname>Station 13</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1014</id>
+      <facing>6</facing>
+      <connectionname>Station 14</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1015</id>
+      <facing>6</facing>
+      <connectionname>Station 15</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+    <connection>
+      <id>1016</id>
+      <facing>6</facing>
+      <connectionname>Station 16</connectionname>
+      <type>1</type>
+      <consumer>False</consumer>
+      <audiosource>False</audiosource>
+      <videosource>False</videosource>
+      <linelevel>False</linelevel>
+      <classes>
+        <class>
+          <classname>WEATHER_STATION</classname>
+        </class>
+      </classes>
+    </connection>
+  </connections>
+</devicedata>

@@ -1,0 +1,555 @@
+/* WeatherFlow Display page. One column by default (phones, portrait); two columns on a wide landscape screen
+   (T3/T4). Gecko/Firefox 96 is the oldest engine it has to run on. */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  color: #e9f0fb;
+  background: #0e1a33 linear-gradient(160deg, #0e1a33 0%, #13294a 55%, #0f3a4a 100%) fixed;
+  font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.25;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0.6rem 0.6rem 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.mut {
+  color: #9fb3d1;
+}
+
+.lbl {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9fb3d1;
+}
+
+/* Softly lit translucent panels. */
+.pn {
+  background: rgba(255, 255, 255, 0.06);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+  margin-bottom: 0.6rem;
+}
+
+/* Banner and placeholders */
+
+.banner {
+  margin-bottom: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(255, 176, 64, 0.14);
+  border: 1px solid rgba(255, 176, 64, 0.35);
+  color: #ffd9a0;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.wait {
+  display: none;
+}
+
+body.waiting .wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 70vh;
+  color: #9fb3d1;
+  font-size: 1.2rem;
+}
+
+.wait-icon {
+  width: 5rem;
+  height: 5rem;
+  opacity: 0.45;
+}
+
+body.waiting .cols {
+  display: none;
+}
+
+.nofc-pn {
+  display: none;
+}
+
+body.nofc .fc {
+  display: none;
+}
+
+body.nofc .nofc-pn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1.6rem 1rem;
+  color: #9fb3d1;
+  text-align: center;
+}
+
+.nofc-icon {
+  width: 3.6rem;
+  height: 3.6rem;
+  opacity: 0.4;
+}
+
+/* Now */
+
+.now {
+  padding: 0.75rem 0.8rem 0.5rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.now.open {
+  border-color: rgba(111, 184, 255, 0.45);
+}
+
+.now-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.now-icon {
+  width: 3.8rem;
+  height: 3.8rem;
+  flex: none;
+}
+
+.now-temp {
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.now-text {
+  min-width: 0;
+}
+
+.now-cond {
+  font-size: 1.1rem;
+}
+
+.now-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.now-wind {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.arrow {
+  width: 1em;
+  height: 1em;
+  fill: #e6eefc;
+}
+
+.hint {
+  margin-top: 0.45rem;
+  text-align: center;
+  font-size: 0.72rem;
+  color: #9fb3d1;
+}
+
+.details {
+  display: none;
+}
+
+.now.open .details {
+  display: block;
+}
+
+.sect {
+  margin-top: 0.9rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cfe0ff;
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  row-gap: 0.55rem;
+  column-gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.cell .lbl {
+  font-size: 0.66rem;
+}
+
+.cell .val {
+  margin-top: 0.1rem;
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Old station readings are never shown as current. */
+body.stale .val,
+body.stale .now-icon {
+  color: #6f84a6;
+  opacity: 0.6;
+}
+
+/* Hours */
+
+.hours-pn {
+  padding: 0.6rem 0 0.5rem;
+}
+
+.hours-pn > .lbl {
+  padding: 0 0.8rem;
+}
+
+.hours {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0.3rem 0.4rem 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 88%, transparent 100%);
+}
+
+.hours::-webkit-scrollbar {
+  display: none;
+}
+
+.hour {
+  flex: none;
+  width: 4.4rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hour + .hour {
+  border-left: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.hday {
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: #cfe0ff;
+}
+
+.htime {
+  font-size: 0.8rem;
+  color: #9fb3d1;
+}
+
+.hicon {
+  display: block;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: 0.25rem auto;
+}
+
+.htemp {
+  font-size: 1.15rem;
+}
+
+.pct {
+  font-size: 0.8rem;
+  color: #7fc6ff;
+  white-space: nowrap;
+}
+
+.pct.z {
+  color: #5d7090;
+}
+
+.drop {
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.15em;
+  fill: #4fb3ff;
+  vertical-align: -0.05em;
+}
+
+.pct.z .drop {
+  fill: #4a6286;
+}
+
+/* Days */
+
+.days-pn {
+  padding: 0.6rem 0.8rem 0.6rem;
+}
+
+.days {
+  margin-top: 0.3rem;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 3.4em 1.9em 2.6em 3em 1fr 3em;
+  column-gap: 0.4em;
+  align-items: center;
+  padding: 0.32rem 0;
+  white-space: nowrap;
+}
+
+.day + .day {
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.dicon {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+.day .pct {
+  font-size: 0.85em;
+}
+
+.dlow {
+  color: #9fb3d1;
+  text-align: right;
+}
+
+.range {
+  position: relative;
+  height: 0.35em;
+  border-radius: 0.2em;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.range i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 0.2em;
+  background: linear-gradient(90deg, #6fb8ff, #ffcc66, #ff8a5c);
+}
+
+.sunline {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.sunline:empty {
+  display: none;
+}
+
+/* Attribution */
+
+.attr {
+  padding: 0.2rem 0 0.5rem;
+  text-align: center;
+  font-size: 0.68rem;
+  color: #6f84a6;
+}
+
+/* Two columns: a landscape screen wide enough (T3/T4) */
+
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  html {
+    font-size: calc(10px + 0.95vh);
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    height: 100%;
+    padding: 1.6vh 1.6vh 3.2vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .banner {
+    margin-bottom: 1.4vh;
+  }
+
+  .pn {
+    margin-bottom: 0;
+  }
+
+  body.waiting .wait {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .cols {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 1.6vh;
+  }
+
+  .col {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6vh;
+  }
+
+  .col-a {
+    flex: 56 1 0;
+    min-width: 0;
+  }
+
+  .col-b {
+    flex: 44 1 0;
+    min-width: 0;
+  }
+
+  /* Opened, Now takes the left column's space; the hours come back when it closes. */
+  .now.open {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .now.open ~ .hours-pn {
+    display: none;
+  }
+
+  .now-icon {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .now-temp {
+    font-size: 4.2rem;
+  }
+
+  .now-cond {
+    font-size: 1.35rem;
+  }
+
+  .now-row {
+    font-size: 1.1rem;
+  }
+
+  .sect {
+    margin-top: 2.6vh;
+  }
+
+  .cells {
+    row-gap: 1.8vh;
+    margin-top: 1vh;
+  }
+
+  .cell .val {
+    font-size: 1.15rem;
+  }
+
+  /* With no trend line, the hours take the freed height with larger text. */
+  .hours-pn {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.2vh;
+  }
+
+  .hours {
+    flex: 1;
+    align-items: center;
+  }
+
+  .hour {
+    width: 7rem;
+  }
+
+  .hday {
+    font-size: 0.95rem;
+  }
+
+  .htime {
+    font-size: 1.3rem;
+  }
+
+  .hicon {
+    width: 12vh;
+    height: 12vh;
+    margin: 2vh auto;
+  }
+
+  .htemp {
+    font-size: 2.4rem;
+    font-weight: 300;
+  }
+
+  .pct {
+    font-size: 1.2rem;
+    margin-top: 1vh;
+  }
+
+  .day .pct {
+    margin-top: 0;
+  }
+
+  .dicon {
+    width: 2.1em;
+    height: 2.1em;
+  }
+
+  .days-pn {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .days {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    font-size: 1.1rem;
+  }
+
+  .day {
+    padding: 0;
+    flex: 1 1 0;
+    max-height: 4.2rem;
+  }
+
+  body.nofc .nofc-pn {
+    flex: 1;
+    font-size: 1.2rem;
+  }
+
+  .attr {
+    position: fixed;
+    right: 2.4vh;
+    bottom: 0.4vh;
+    padding: 0;
+  }
+}

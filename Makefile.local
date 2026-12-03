@@ -1,0 +1,8 @@
+# Local overrides; copier update never touches this file.
+README_DRIVER := weatherflow_bridge
+
+# The Display's weather page in headless Chromium, plus its page-link unit check under node. Not part of
+# `make test`: it needs a local Chromium (Playwright's headless shell, or CHROME=...).
+.PHONY: page-check
+page-check: ## Render the Display's page fixtures in headless Chromium and check them (SHOTS=dir for screenshots)
+	@tools/page-check $(SHOTS)

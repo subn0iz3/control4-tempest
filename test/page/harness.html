@@ -1,0 +1,46 @@
+<!--
+  Test harness for the Display's weather page (drivers/weatherflow_display/www).
+
+  tools/page-check copies www/ to a scratch folder, rewrites every controller://driver/weatherflow_display/ URL in
+  index.html, app.js and style.css to that local copy, and splices this script into the copy of index.html right
+  after <head>, with /*FIXTURE*/null replaced by a model from test/page/fixtures/<name>.json. So the page loads its
+  three files exactly as on a touchscreen, and only C4 is faked.
+
+  The fake C4 answers the page's first hello as the driver does, preceded by the kinds of message the page must
+  ignore: a foreign DataToUI (an icon notification, as seen first on a T4), and a WX_PAGE_STATE answering another
+  page. Ours comes as a JSON string with the value wrapped in {static}, and the param as a single object.
+
+  A URL ending in #open taps the Now tile once the model is shown.
+-->
+<script>
+  (function () {
+    var FIXTURE = /*FIXTURE*/ null;
+    var answered = false;
+
+    function envelope(command, name, value) {
+      return { devicecommand: { command: command, params: { param: { name: name, value: value } } } };
+    }
+
+    window.C4 = {
+      subscribeToDataToUi: function () {},
+      sendCommand: function (name, json) {
+        if (answered || name !== "WX_PAGE_HELLO" || FIXTURE === null) {
+          return;
+        }
+        answered = true;
+        var page = JSON.parse(json).page;
+        setTimeout(function () {
+          window.onDataToUi(envelope("ICON_CHANGED", "icon", "rainy"));
+          window.onDataToUi(
+            envelope("WX_PAGE_STATE", "json", JSON.stringify({ device: 99, page: "someone-else", rev: 9, model: {} }))
+          );
+          var ours = JSON.stringify({ device: 42, page: page, rev: 1, model: FIXTURE });
+          window.onDataToUi(JSON.stringify(envelope("WX_PAGE_STATE", "json", { static: ours })));
+          if (location.hash === "#open") {
+            document.getElementById("now").click();
+          }
+        }, 50);
+      },
+    };
+  })();
+</script>
