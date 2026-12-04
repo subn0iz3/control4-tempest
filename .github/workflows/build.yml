@@ -87,9 +87,6 @@ jobs:
         run: make build
         env:
           REQUIRE_SECRETS: ${{ github.ref_type == 'tag' && '1' || '' }}
-          SUPPORT_CODE_SECRET: ${{ secrets.SUPPORT_CODE_SECRET }}
-          SUPPORT_PHONE: ${{ secrets.SUPPORT_PHONE }}
-          SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
 
       - name: Verify the build
         run: make verify

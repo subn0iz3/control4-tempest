@@ -466,9 +466,10 @@ security add-generic-password -s control4-driver-build -a NAME -w
 In CI, the Build workflow passes `make build` each build secret by name from the
 repository's GitHub Actions secrets (add each name under Settings > Secrets and
 variables > Actions), so `make build` and the tools it runs never see any other
-secret. The template passes its own: `SUPPORT_CODE_SECRET`, `SUPPORT_PHONE` and
-`SUPPORT_EMAIL` with a DriverCentral build, and the four `INFLUXDB_*` with Cloud
-Monitoring. A driver's own go in the copier answer `extra_build_secrets`
+secret. The template's own, `SUPPORT_CODE_SECRET`, `SUPPORT_PHONE`,
+`SUPPORT_EMAIL` and the four `INFLUXDB_*`, are read only by a DriverCentral
+build, so this repo declares none of them. A driver's own go in the copier
+answer `extra_build_secrets`
 (`uvx copier update --trust --data extra_build_secrets="NAME OTHER"`), and
 `make check` fails when `.env.default` and the workflow disagree. Each value is
 a single line.
